@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parametric Engine | Reporte de Ingeniería</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=JetBrains+Mono:wght@300;500&family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon: #00f2ff;
+            --purple: #7000ff;
+            --dark: #050508;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(0, 242, 255, 0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--dark); color: #e0e0e0; font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+
+        .slide {
+            min-height: 100vh;
+            padding: 80px 10%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-bottom: 1px solid var(--glass);
+        }
+
+        .badge {
+            font-family: 'JetBrains Mono';
+            background: var(--purple);
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        h1 { font-family: 'Orbitron'; font-size: 3.5rem; color: var(--neon); margin-bottom: 1rem; text-shadow: 0 0 20px rgba(0,242,255,0.3); }
+        h2 { font-family: 'Orbitron'; font-size: 1.8rem; margin-bottom: 1.5rem; color: #fff; border-left: 4px solid var(--neon); padding-left: 15px; }
+        h3 { color: var(--neon); margin: 15px 0; font-size: 1.1rem; }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .text-card {
+            background: var(--glass);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            line-height: 1.7;
+        }
+
+        .interactive-box {
+            background: #000;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            height: 450px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        canvas { width: 100%; height: 100%; cursor: crosshair; }
+
+        .telemetry {
+            position: absolute; top: 10px; right: 10px;
+            background: rgba(0,0,0,0.8);
+            padding: 10px; border-radius: 5px;
+            font-family: 'JetBrains Mono'; font-size: 0.75rem;
+            border: 1px solid var(--neon); color: var(--neon);
+            pointer-events: none;
+        }
+
+        .controls {
+            position: absolute; bottom: 0; width: 100%;
+            background: rgba(15,15,20,0.9);
+            padding: 15px; display: flex; align-items: center; gap: 20px;
+        }
+
+        input[type="range"] { flex-grow: 1; accent-color: var(--neon); }
+
+        .math-block {
+            background: rgba(0,0,0,0.3);
+            padding: 10px; border-radius: 5px;
+            font-family: 'JetBrains Mono'; font-size: 0.85rem;
+            margin: 10px 0; border-left: 2px solid var(--purple);
+        }
+
+        code { color: var(--neon); font-family: 'JetBrains Mono'; }
+    </style>
+</head>
+<body>
+
+    <section class="slide">
+        <div class="badge">Ingeniería en Desarrollo de Software y Multimedios</div>
+        <h1>Proyecto: Curvas Paramétricas</h1>
+        <p style="font-size: 1.2rem; color: #aaa;">Matemáticas Aplicadas a la Ingeniería / Computación Gráfica</p>
+        
+        <div style="margin-top: 50px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; font-family: 'JetBrains Mono'; font-size: 0.9rem;">
+            <div>
+                <p>• _________________________________________________</p>
+                <p>• _________________________________________________</p>
+            </div>
+            <div>
+                <p>• _________________________________________________</p>
+            </div>
+        </div>
+        
+        <p style="margin-top: 40px; color: var(--neon); font-family: 'JetBrains Mono';">OBJETIVO: Investigar los fundamentos matemáticos para "dibujar" mediante código. ↓</p>
+    </section>
+
+    <section class="slide">
+        <div class="badge">Rol 01: Lógica y Parámetros</div>
+        <div class="content-grid">
+            <div class="text-card">
+                <h2>Fundamentos del Tiempo (t)</h2>
+                <h3>1. ¿Qué es el parámetro 't'?</h3>
+                <p>Es una variable independiente que coordina a X y Y. Usamos <b>t</b> (tiempo) porque permite normalizar una acción entre 0 (inicio) y 1 (fin), facilitando la programación de animaciones.</p>
+                
+                <h3>2. Función Tradicional vs. Paramétrica</h3>
+                <p>La tradicional <code>y = f(x)</code> es estática. Las paramétricas <code>x(t)</code> y <code>y(t)</code> definen la posición según el tiempo, permitiendo trayectorias complejas que vuelven sobre sí mismas.</p>
+                
+                <h3>3. Fluidez en Animación</h3>
+                <p>Al usar <b>t</b>, el motor puede calcular infinitas posiciones intermedias (interpolación), logrando que el movimiento sea suave sin importar los FPS.</p>
+            </div>
+            <div class="interactive-box">
+                <div class="telemetry" id="tel1">t: 0.00 | X: 0 | Y: 0</div>
+                <canvas id="canvas1"></canvas>
+                <div class="controls">
+                    <label>Parámetro t</label>
+                    <input type="range" id="slider1" min="0" max="1000" value="0">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide">
+        <div class="badge">Rol 02: Trayectorias y Flujo</div>
+        <div class="content-grid">
+            <div class="text-card">
+                <h2>Orientación y Vectores</h2>
+                <h3>1. Puntos Iniciales y Finales</h3>
+                <p>Se determinan evaluando los límites del parámetro. En $t \in [a, b]$, el punto inicial es $P(a)$ y el final $P(b)$.</p>
+                
+                <h3>2. Importancia de la Orientación</h3>
+                <p>Define la dirección del movimiento. Es vital para que un NPC (personaje) en un juego rote su modelo hacia el vector tangente y no camine "de espaldas".</p>
+                
+                <div class="math-block">Vector Tangente: $\vec{V} = (x'(t), y'(t))$</div>
+            </div>
+            <div class="interactive-box">
+                <div class="telemetry" id="tel2">Orientación: 0°</div>
+                <canvas id="canvas2"></canvas>
+                <div class="controls">
+                    <p style="font-size: 0.7rem; color: #aaa;">La flecha indica la orientación dinámica basada en la derivada.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide">
+        <div class="badge">Rol 03: Geometría Aplicada</div>
+        <div class="content-grid">
+            <div class="text-card">
+                <h2>Tipos de Curvas</h2>
+                <h3>1. Curva Plana</h3>
+                <p>Es aquella que reside totalmente en un solo plano bidimensional (2D), definida por coordenadas $(x, y)$.</p>
+                
+                <h3>2. Simple vs No Simple</h3>
+                <p><b>Cerrada Simple:</b> No se cruza a sí misma (ej. un círculo).<br>
+                   <b>Cerrada No Simple:</b> Se cruza consigo misma (ej. un ocho o infinito).</p>
+                
+                <h3>3. Uso en UI</h3>
+                <p>Se usan curvas cerradas simples para definir áreas de clic en botones circulares o "clipping masks" en fotos de perfil.</p>
+            </div>
+            <div class="interactive-box">
+                <div class="telemetry">Modo: Curva de Lissajous</div>
+                <canvas id="canvas3"></canvas>
+                <div class="controls">
+                    <p style="font-size: 0.7rem; color: #aaa;">Ejemplo de curva "No Simple" (se cruza a sí misma).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide">
+        <div class="badge">Rol 04: Representación Digital</div>
+        <div class="content-grid">
+            <div class="text-card">
+                <h2>Muestreo y GPU</h2>
+                <h3>1. Muestreo (Sampling)</h3>
+                <p>Determina cuántos puntos se calculan. Un muestreo bajo hace que la curva se vea poligonal; un muestreo alto la hace ver perfecta.</p>
+                
+                <h3>2. Interpretación de la GPU</h3>
+                <p>La GPU rasteriza las ecuaciones convirtiendo los vectores en píxeles finales mediante procesos de teselación.</p>
+                
+                <h3>3. Coordenadas de Monitor</h3>
+                <p>En software, el origen $(0,0)$ suele estar arriba a la izquierda. El eje Y aumenta hacia abajo, contrario al plano cartesiano clásico.</p>
+            </div>
+            <div class="interactive-box">
+                <div class="telemetry" id="tel4">Samples: 5</div>
+                <canvas id="canvas4"></canvas>
+                <div class="controls">
+                    <label>Calidad (Sampling)</label>
+                    <input type="range" id="slider4" min="2" max="50" value="5">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide">
+        <div class="badge">Rol 05: Software y Herramientas</div>
+        <div class="content-grid">
+            <div class="text-card">
+                <h2>Industria y Bézier</h2>
+                <h3>1. Curvas de Bézier</h3>
+                <p>Son el estándar en diseño (Adobe Illustrator). Permiten crear curvas suaves mediante puntos de anclaje y manejadores de control.</p>
+                
+                <h3>2. Motores de Juego</h3>
+                <p>En Unity/Unreal se usan <i>Splines</i> paramétricos para rutas de patrulla, cámaras cinematográficas y trayectorias de proyectiles.</p>
+                
+                <h3>3. Formato SVG</h3>
+                <p><code>&lt;path d="M10 80 Q 95 10 180 80" /&gt;</code><br>Es un formato basado en texto que guarda ecuaciones, por eso nunca se pixela.</p>
+            </div>
+            <div class="interactive-box">
+                <canvas id="canvas5"></canvas>
+                <div class="controls">
+                    <p style="font-size: 0.7rem;">Arrastra para modificar la curva de Bézier interactiva.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide" style="text-align: center;">
+        <h2>Conclusión Final</h2>
+        <div class="text-card" style="max-width: 800px; margin: 0 auto;">
+            <p>"Las matemáticas son el lenguaje invisible detrás de cada píxel. Como desarrolladores, manipulamos la geometría y el tiempo mediante ecuaciones paramétricas para crear experiencias visuales fluidas, precisas y escalables."</p>
+        </div>
+        <footer style="margin-top: 50px; font-family: 'JetBrains Mono'; font-size: 0.8rem; color: #555;">
+            REPORTE DE INGENIERÍA | 2026 | CIUDAD DE MÉXICO
+        </footer>
+    </section>
+
+    <script>
+        // --- MOTOR DE SIMULACIÓN ---
+
+        // C1: Lógica
+        const initC1 = () => {
+            const c = document.getElementById('canvas1');
+            const ctx = c.getContext('2d');
+            const slider = document.getElementById('slider1');
+            const tel = document.getElementById('tel1');
+            function draw() {
+                c.width = c.offsetWidth; c.height = c.offsetHeight;
+                let t = slider.value / 1000;
+                let x = 100 + t * (c.width - 200);
+                let y = c.height / 2 + Math.sin(t * 10) * 50;
+                ctx.beginPath(); ctx.strokeStyle = '#222';
+                for(let i=0; i<=1000; i++){
+                    let it = i/1000;
+                    let ix = 100 + it * (c.width - 200);
+                    let iy = c.height / 2 + Math.sin(it * 10) * 50;
+                    if(i==0) ctx.moveTo(ix,iy); else ctx.lineTo(ix,iy);
+                }
+                ctx.stroke();
+                ctx.fillStyle = '#00f2ff'; ctx.shadowBlur = 15; ctx.shadowColor = '#00f2ff';
+                ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI*2); ctx.fill();
+                tel.innerText = `t: ${t.toFixed(2)} | X: ${Math.round(x)} | Y: ${Math.round(y)}`;
+                requestAnimationFrame(draw);
+            }
+            draw();
+        };
+
+        // C2: Orientación
+        const initC2 = () => {
+            const c = document.getElementById('canvas2');
+            const ctx = c.getContext('2d');
+            const tel = document.getElementById('tel2');
+            let t = 0;
+            function draw() {
+                c.width = c.offsetWidth; c.height = c.offsetHeight;
+                t = (t + 0.005) % 1;
+                const p0 = {x: 50, y: 350}, p1 = {x: c.width/2, y: 50}, p2 = {x: c.width-50, y: 350};
+                let x = Math.pow(1-t, 2)*p0.x + 2*(1-t)*t*p1.x + t*t*p2.x;
+                let y = Math.pow(1-t, 2)*p0.y + 2*(1-t)*t*p1.y + t*t*p2.y;
+                let dx = 2*(1-t)*(p1.x - p0.x) + 2*t*(p2.x - p1.x);
+                let dy = 2*(1-t)*(p1.y - p0.y) + 2*t*(p2.y - p1.y);
+                let angle = Math.atan2(dy, dx);
+                ctx.strokeStyle = '#333'; ctx.beginPath(); ctx.moveTo(p0.x,p0.y); ctx.quadraticCurveTo(p1.x,p1.y,p2.x,p2.y); ctx.stroke();
+                ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+                ctx.fillStyle = '#ff0055'; ctx.beginPath(); ctx.moveTo(15,0); ctx.lineTo(-10,-8); ctx.lineTo(-10,8); ctx.fill();
+                ctx.restore();
+                tel.innerText = `Orientación: ${(angle * 180 / Math.PI).toFixed(1)}°`;
+                requestAnimationFrame(draw);
+            }
+            draw();
+        };
+
+        // C3: Geometría (Lissajous)
+        const initC3 = () => {
+            const c = document.getElementById('canvas3');
+            const ctx = c.getContext('2d');
+            let time = 0;
+            function draw() {
+                c.width = c.offsetWidth; c.height = c.offsetHeight;
+                ctx.strokeStyle = '#7000ff'; ctx.lineWidth = 2;
+                ctx.beginPath();
+                for(let t=0; t<Math.PI*2; t+=0.01) {
+                    let x = c.width/2 + Math.sin(3*t + time) * 100;
+                    let y = c.height/2 + Math.sin(2*t) * 100;
+                    if(t==0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+                }
+                ctx.stroke();
+                time += 0.01;
+                requestAnimationFrame(draw);
+            }
+            draw();
+        };
+
+        // C4: Sampling
+        const initC4 = () => {
+            const c = document.getElementById('canvas4');
+            const ctx = c.getContext('2d');
+            const slider = document.getElementById('slider4');
+            const tel = document.getElementById('tel4');
+            function draw() {
+                c.width = c.offsetWidth; c.height = c.offsetHeight;
+                let samples = slider.value;
+                tel.innerText = `Samples: ${samples}`;
+                ctx.strokeStyle = '#00f2ff'; ctx.beginPath();
+                for(let i=0; i<=samples; i++) {
+                    let t = i / samples;
+                    let x = 50 + t * (c.width-100);
+                    let y = c.height/2 + Math.sin(t * Math.PI * 4) * 80;
+                    if(i==0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+                    ctx.fillStyle = "white"; ctx.fillRect(x-2, y-2, 4, 4);
+                }
+                ctx.stroke();
+                requestAnimationFrame(draw);
+            }
+            draw();
+        };
+
+        // C5: Bézier
+        const initC5 = () => {
+            const c = document.getElementById('canvas5');
+            const ctx = c.getContext('2d');
+            let p1 = {x: 100, y: 300}, p2 = {x: 300, y: 100};
+            c.addEventListener('mousemove', (e) => { if(e.buttons == 1) { p2.x = e.offsetX; p2.y = e.offsetY; } });
+            function draw() {
+                c.width = c.offsetWidth; c.height = c.offsetHeight;
+                const p0 = {x: 50, y: 200}, p3 = {x: c.width-50, y: 200};
+                ctx.strokeStyle = '#7000ff'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y); ctx.stroke();
+                ctx.fillStyle = 'red'; ctx.beginPath(); ctx.arc(p1.x, p1.y, 5, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.arc(p2.x, p2.y, 5, 0, Math.PI*2); ctx.fill();
+                requestAnimationFrame(draw);
+            }
+            draw();
+        };
+
+        window.onload = () => { initC1(); initC2(); initC3(); initC4(); initC5(); };
+    </script>
+</body>
+</html>
